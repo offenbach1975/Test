@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Angriff der Entenarmee</title>
+<meta name="claude:search" content="Browser-Spiel Angriff der Entenarmee mit animiertem Vorspann: Ein Entenmafia-Boss wird erschossen, der Detektiv stößt im Hafenlager auf Leibwächter. Danach ein Space-Invaders-artiges Spiel gegen Enten mit Touch- und Tastatursteuerung, bei Sieg erscheint ein Code.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;background:#05050f}
+body{min-height:100vh;color:#7CFC7C;font-family:"Courier New",monospace;display:flex;justify-content:center;user-select:none}
+.iwrap{width:100%;max-width:900px;margin:0 auto;padding:12px}
+#s svg{width:100%;height:auto;display:block;border-radius:10px;background:#000}
+.ibtn{margin-top:12px;font-size:16px;padding:10px 18px;border-radius:8px;border:1px solid #7CFC7C;background:transparent;color:#7CFC7C;font-family:inherit}
+.gwrap{width:100%;max-width:380px;padding:10px;text-align:center}
+h1{font-size:20px;margin:4px 0 8px;letter-spacing:2px}
+canvas{width:100%;display:block;background:#000;border:2px solid #7CFC7C;border-radius:4px}
+.ctl{display:flex;gap:8px;margin-top:10px}
+.ctl button{flex:1;padding:18px 0;font-size:26px;font-family:inherit;font-weight:bold;background:#101a10;color:#7CFC7C;border:2px solid #7CFC7C;border-radius:8px}
+.ctl button:active{background:#1d3a1d}
+#fire{flex:1.4;color:#ff6a6a;border-color:#ff6a6a}
+#code{display:none;margin-top:12px;padding:14px;border:2px dashed #7CFC7C;border-radius:8px;font-size:16px}
+#code b{display:block;font-size:42px;letter-spacing:10px;margin-top:6px;color:#ffe066}
+.hint{font-size:12px;opacity:.7;margin-top:8px}
+.duck,.t1,.t2,.t3,.t4,.flash,.splat,.wflash,.sc2,.c1,.c2,.c3,.excl,.sweat,.bub,.gd,.e2{opacity:0}
+.dark{opacity:.72}
+.play .duck{animation:run 20s linear forwards}
+.play .bob{animation:bob .28s ease-in-out infinite}
+.play .door{animation:door 20s forwards}
+.play .t1{animation:t1 20s forwards}
+.play .t4{animation:t4 20s forwards}
+.play .t2{animation:t2 20s forwards}
+.play .t3{animation:t3 20s forwards}
+.play .sc1{animation:s1 20s forwards}
+.play .sc2{animation:sc2 14s 20s forwards}
+.play .walk{animation:walk 14s 20s ease-out forwards}
+.play .idle{animation:bob2 .35s ease-in-out infinite}
+.play .kbob{animation:bob2 1.2s ease-in-out infinite}
+.play .c1{animation:c1 14s 20s forwards}
+.play .c2{animation:c2 14s 20s forwards}
+.play .c3{animation:c3 14s 20s forwards}
+.play .dark{animation:dark 14s 20s forwards}
+.play .excl{animation:excl 14s 20s forwards}
+.play .sweat{animation:sw 14s 20s forwards}
+.play .bub{animation:bub 14s 20s forwards}
+.play .e2{animation:e2 14s 20s forwards}
+.play .gd{animation:pop .35s ease-out forwards}
+.play .gd1{animation-delay:27s}.play .gd2{animation-delay:27.3s}.play .gd3{animation-delay:27.6s}.play .gd4{animation-delay:27.9s}.play .gd5{animation-delay:28.2s}
+.play .cam{animation:cam 20s ease-in-out forwards}
+.play .hit{animation:hit 20s ease-out forwards}
+.play .boss{animation:fall 20s forwards}
+.play .flash{animation:fl 20s steps(1) forwards}
+.play .wflash{animation:wf 20s steps(1) forwards}
+.play .splat{animation:sp 20s forwards}
+.play .foot1{animation:f1 .28s steps(1) infinite}
+.play .foot2{animation:f2 .28s steps(1) infinite}
+@keyframes run{0%,61%{opacity:0;transform:translate(368px,340px) scale(.5)}62%{opacity:1;transform:translate(368px,340px) scale(.5)}68%{opacity:1;transform:translate(450px,375px) scale(.8)}92%{opacity:1;transform:translate(900px,390px) scale(1.1)}100%{opacity:0;transform:translate(960px,390px) scale(1.1)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes door{0%,59%{transform:scaleX(1)}62%,100%{transform:scaleX(.08)}}
+@keyframes t1{0%,2%{opacity:0}4%,14%{opacity:1}17%,100%{opacity:0}}
+@keyframes t4{0%,19%{opacity:0}22%,40%{opacity:1}43%,100%{opacity:0}}
+@keyframes t2{0%,52%{opacity:0}54%,60%{opacity:1}62%,100%{opacity:0}}
+@keyframes t3{0%,69%{opacity:0}72%,88%{opacity:1}91%,100%{opacity:0}}
+@keyframes s1{0%,97%{opacity:1}100%{opacity:0}}
+@keyframes sc2{0%{opacity:0}2%,100%{opacity:1}}
+@keyframes walk{0%{transform:translateX(-260px)}28.6%,100%{transform:translateX(0)}}
+@keyframes bob2{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes c1{0%,2%{opacity:0}5%,26%{opacity:1}29%,100%{opacity:0}}
+@keyframes c2{0%,30%{opacity:0}33%,47%{opacity:1}50%,100%{opacity:0}}
+@keyframes c3{0%,52%{opacity:0}55%,84%{opacity:1}87%,100%{opacity:0}}
+@keyframes dark{0%,49%{opacity:.72}52%,100%{opacity:0}}
+@keyframes excl{0%,52%{opacity:0}54%,62%{opacity:1}64%,100%{opacity:0}}
+@keyframes sw{0%,56%{opacity:0;transform:translateY(-6px)}60%{opacity:1;transform:translateY(0)}85%{opacity:1;transform:translateY(8px)}90%,100%{opacity:0}}
+@keyframes bub{0%,60%{opacity:0}63%,86%{opacity:1}89%,100%{opacity:0}}
+@keyframes e2{0%,88%{opacity:0}93%,100%{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:translateY(-25px)}100%{opacity:1;transform:none}}
+@keyframes cam{0%{transform:scale(1)}15%,50%{transform:scale(1.8)}60%,100%{transform:scale(1)}}
+@keyframes hit{0%,20%{transform:translateX(-130px)}34%,100%{transform:translateX(0)}}
+@keyframes fall{0%,48%{transform:rotate(0)}53%,100%{transform:translate(8px,24px) rotate(78deg)}}
+@keyframes fl{0%,44%{opacity:0}44.5%{opacity:1}45.5%{opacity:0}46.5%{opacity:1}47.5%{opacity:0}49%{opacity:1}50%,100%{opacity:0}}
+@keyframes wf{0%,44%{opacity:0}44.5%{opacity:.7}45.5%{opacity:0}46.5%{opacity:.7}47.5%{opacity:0}49%{opacity:.7}50%,100%{opacity:0}}
+@keyframes sp{0%,48%{opacity:0;transform:scale(.3)}51%,100%{opacity:1;transform:scale(1)}}
+@keyframes f1{0%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes f2{0%{transform:translateY(-8px)}50%{transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="intro" class="iwrap">
+<div id="s" class="play">
+<svg viewBox="0 0 800 450" role="img" aria-label="Cartoon: Der Entenmafia-Boss wird erschossen, eine Ente flieht">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a20"/><stop offset="1" stop-color="#262a58"/></linearGradient>
+<clipPath id="w"><rect x="180" y="200" width="140" height="90"/></clipPath>
+</defs>
+<g class="sc1"><g class="cam" style="transform-origin:250px 245px">
+<rect width="800" height="450" fill="url(#sky)"/>
+<circle cx="680" cy="75" r="34" fill="#f4eecb"/><circle cx="668" cy="66" r="7" fill="#dcd5a8"/>
+<g fill="#fff"><circle cx="90" cy="50" r="2"/><circle cx="220" cy="30" r="2"/><circle cx="400" cy="60" r="2"/><circle cx="540" cy="25" r="2"/><circle cx="760" cy="160" r="2"/></g>
+<rect y="360" width="800" height="90" fill="#25252d"/><rect y="360" width="800" height="6" fill="#3a3a44"/>
+<!-- Villa -->
+<rect x="100" y="160" width="320" height="200" fill="#5a3a2e" stroke="#2a1a14" stroke-width="5"/>
+<polygon points="86,166 260,92 434,166" fill="#3b2a28" stroke="#2a1a14" stroke-width="5"/>
+<rect x="180" y="200" width="140" height="90" fill="#f5c84a"/>
+<g clip-path="url(#w)">
+<rect x="185" y="272" width="130" height="20" fill="#111"/>
+<g transform="translate(250,262)"><g class="boss" style="transform-origin:0 22px">
+<ellipse cx="0" cy="0" rx="20" ry="24" fill="#111"/>
+<circle cx="0" cy="-26" r="14" fill="#111"/><polygon points="12,-28 26,-24 12,-22" fill="#111"/>
+<ellipse cx="0" cy="-36" rx="22" ry="4" fill="#111"/><rect x="-12" y="-50" width="24" height="14" fill="#111"/>
+</g></g>
+<g transform="translate(195,262)"><g class="hit">
+<ellipse cx="0" cy="0" rx="16" ry="26" fill="#111"/><circle cx="0" cy="-30" r="12" fill="#111"/><polygon points="10,-32 22,-28 10,-25" fill="#111"/>
+<rect x="12" y="-8" width="28" height="6" fill="#111"/><rect x="30" y="-8" width="6" height="14" fill="#111"/>
+</g></g>
+<g transform="translate(305,262) scale(-1,1)"><g class="hit">
+<ellipse cx="0" cy="0" rx="16" ry="26" fill="#111"/><circle cx="0" cy="-30" r="12" fill="#111"/><polygon points="10,-32 22,-28 10,-25" fill="#111"/>
+<rect x="12" y="-8" width="28" height="6" fill="#111"/><rect x="30" y="-8" width="6" height="14" fill="#111"/>
+</g></g>
+<g class="flash"><polygon points="237,258 252,248 246,258 254,262 244,264 248,274 237,266 228,272 231,262 222,256 233,256" fill="#fff6a0"/><polygon points="263,258 248,248 254,258 246,262 256,264 252,274 263,266 272,272 269,262 278,256 267,256" fill="#fff6a0"/></g>
+<rect class="wflash" x="180" y="200" width="140" height="90" fill="#fff"/>
+</g>
+<rect x="177" y="197" width="146" height="96" fill="none" stroke="#2a1a14" stroke-width="6"/>
+<line x1="250" y1="200" x2="250" y2="290" stroke="#2a1a14" stroke-width="4"/><line x1="180" y1="245" x2="320" y2="245" stroke="#2a1a14" stroke-width="4"/>
+<g class="splat" style="transform-origin:250px 250px" fill="#b3121b">
+<circle cx="238" cy="240" r="13"/><circle cx="262" cy="232" r="9"/><circle cx="215" cy="255" r="7"/><circle cx="285" cy="250" r="10"/><circle cx="255" cy="262" r="8"/><circle cx="300" cy="228" r="5"/><circle cx="200" cy="230" r="5"/>
+<rect x="235" y="244" width="5" height="40" rx="2"/><rect x="283" y="254" width="4" height="30" rx="2"/><rect x="212" y="258" width="4" height="22" rx="2"/>
+</g>
+<rect x="340" y="290" width="55" height="70" fill="#1c1108"/>
+<g class="door" style="transform-origin:340px 325px"><rect x="340" y="290" width="55" height="70" fill="#7a5a3c" stroke="#2a1a14" stroke-width="4"/><circle cx="385" cy="326" r="4" fill="#ffd95a"/></g>
+<!-- Ente -->
+<g class="duck"><g class="bob" style="transform-origin:0 0">
+<g class="foot1"><ellipse cx="-16" cy="34" rx="14" ry="6" fill="#e07a1a"/></g>
+<g class="foot2"><ellipse cx="16" cy="34" rx="14" ry="6" fill="#e07a1a"/></g>
+<ellipse cx="0" cy="0" rx="40" ry="34" fill="#111"/>
+<ellipse cx="-38" cy="-2" rx="9" ry="12" fill="#fff"/><ellipse cx="38" cy="-2" rx="9" ry="12" fill="#fff"/>
+<circle cx="0" cy="-42" r="32" fill="#111"/>
+<ellipse cx="0" cy="-38" rx="21" ry="25" fill="#fff"/>
+<path d="M-8 -16 Q0 4 8 -16 Z" fill="#fff"/>
+<ellipse cx="-10" cy="-46" rx="8" ry="10" fill="#111"/><ellipse cx="10" cy="-46" rx="8" ry="10" fill="#111"/>
+<circle cx="-9" cy="-48" r="2.2" fill="#fff"/><circle cx="11" cy="-48" r="2.2" fill="#fff"/>
+<ellipse cx="0" cy="-30" rx="15" ry="8" fill="#e07a1a"/>
+</g></g>
+</g>
+<g font-family="Georgia,serif" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke" font-size="30">
+<text class="t1" x="400" y="418">Die Entenmafia. Mitternacht.</text>
+<text class="t4" x="400" y="418">Der Pate empfängt späten Besuch …</text>
+<text class="t2" x="400" y="418" fill="#ff5a5a">Der Pate ist tot.</text>
+<text class="t3" x="400" y="418">Wer war die Ente?</text>
+</g>
+</g>
+<g class="sc2">
+<defs><g id="guard"><ellipse cx="-9" cy="30" rx="10" ry="5" fill="#e07a1a"/><ellipse cx="9" cy="30" rx="10" ry="5" fill="#e07a1a"/><ellipse cx="0" cy="0" rx="21" ry="28" fill="#15151a"/><polygon points="-7,-22 7,-22 0,2" fill="#fff"/><polygon points="-3,-12 3,-12 4,14 0,18 -4,14" fill="#c0262d"/><ellipse cx="-24" cy="2" rx="6" ry="14" fill="#15151a"/><ellipse cx="24" cy="2" rx="6" ry="14" fill="#15151a"/><circle cx="0" cy="-36" r="15" fill="#f5d33a"/><ellipse cx="10" cy="-31" rx="12" ry="6" fill="#e07a1a"/><rect x="-12" y="-44" width="28" height="8" rx="3" fill="#000"/></g></defs>
+<rect width="800" height="450" fill="#2a2d3a"/>
+<g fill="#20222d"><rect y="60" width="800" height="6"/><rect y="120" width="800" height="6"/><rect y="180" width="800" height="6"/><rect y="240" width="800" height="6"/></g>
+<rect y="380" width="800" height="70" fill="#1a1a20"/><rect y="380" width="800" height="5" fill="#33333d"/>
+<text x="40" y="45" font-size="22" fill="#8a8d9a" font-family="Arial Black,Arial,sans-serif">HAFENLAGER 7</text>
+<rect x="20" y="320" width="60" height="60" fill="#7a5a3c" stroke="#2a1a14" stroke-width="3"/><rect x="40" y="270" width="50" height="50" fill="#8a6a46" stroke="#2a1a14" stroke-width="3"/><rect x="730" y="330" width="55" height="50" fill="#7a5a3c" stroke="#2a1a14" stroke-width="3"/>
+<line x1="640" y1="0" x2="640" y2="70" stroke="#555" stroke-width="3"/><polygon points="622,84 658,84 648,70 632,70" fill="#999"/>
+<polygon points="630,84 650,84 710,380 570,380" fill="#fff6a0" opacity=".2"/>
+<rect x="605" y="350" width="70" height="30" fill="#7a5a3c" stroke="#2a1a14" stroke-width="3"/>
+<g transform="translate(640,322) scale(.8)"><g class="kbob"><ellipse cx="0" cy="0" rx="40" ry="34" fill="#111"/><ellipse cx="-38" cy="-2" rx="9" ry="12" fill="#fff"/><ellipse cx="38" cy="-2" rx="9" ry="12" fill="#fff"/><circle cx="0" cy="-42" r="32" fill="#111"/><ellipse cx="0" cy="-38" rx="21" ry="25" fill="#fff"/><path d="M-8 -16 Q0 4 8 -16 Z" fill="#fff"/><ellipse cx="-10" cy="-46" rx="8" ry="10" fill="#111"/><ellipse cx="10" cy="-46" rx="8" ry="10" fill="#111"/><circle cx="-9" cy="-48" r="2.2" fill="#fff"/><circle cx="11" cy="-48" r="2.2" fill="#fff"/><ellipse cx="0" cy="-30" rx="15" ry="8" fill="#e07a1a"/></g></g>
+<g transform="translate(550,350) scale(-1,1)"><use class="gd gd1" href="#guard"/></g>
+<g transform="translate(495,350) scale(-1,1)"><use class="gd gd2" href="#guard"/></g>
+<g transform="translate(440,350) scale(-1,1)"><use class="gd gd3" href="#guard"/></g>
+<g transform="translate(385,350) scale(-1,1)"><use class="gd gd4" href="#guard"/></g>
+<g transform="translate(330,350) scale(-1,1)"><use class="gd gd5" href="#guard"/></g>
+<g transform="translate(180,350)"><g class="walk"><g class="idle">
+<ellipse cx="-9" cy="30" rx="10" ry="5" fill="#e07a1a"/><ellipse cx="9" cy="30" rx="10" ry="5" fill="#e07a1a"/>
+<ellipse cx="0" cy="0" rx="21" ry="28" fill="#8a6a3c"/><rect x="-3" y="-20" width="6" height="40" fill="#6a4e2a"/>
+<ellipse cx="22" cy="0" rx="6" ry="14" fill="#8a6a3c"/>
+<circle cx="0" cy="-36" r="15" fill="#f5d33a"/><ellipse cx="11" cy="-31" rx="12" ry="6" fill="#e07a1a"/><circle cx="4" cy="-40" r="2.5" fill="#000"/>
+<ellipse cx="0" cy="-47" rx="22" ry="4" fill="#4a3720"/><rect x="-12" y="-61" width="24" height="14" fill="#4a3720"/><rect x="-12" y="-53" width="24" height="4" fill="#c0262d"/>
+</g></g></g>
+<rect class="dark" width="800" height="450" fill="#000"/>
+<path class="sweat" d="M158 316 q6 10 0 14 q-6 -4 0 -14z" fill="#6ec6ff"/><path class="sweat" d="M146 334 q5 8 0 11 q-5 -3 0 -11z" fill="#6ec6ff"/>
+<text class="excl" x="212" y="300" font-size="40" font-weight="bold" fill="#ff3b3b" stroke="#000" stroke-width="2" paint-order="stroke" font-family="Georgia,serif">!</text>
+<g class="bub"><rect x="50" y="215" width="260" height="40" rx="12" fill="#fff" stroke="#000" stroke-width="3"/><polygon points="160,254 182,254 176,282" fill="#fff" stroke="#000" stroke-width="3"/><rect x="161" y="251" width="20" height="6" fill="#fff"/><text x="180" y="241" font-size="16" text-anchor="middle" fill="#000" font-family="Georgia,serif">Moment … wer sind die denn?!</text></g>
+<g font-family="Georgia,serif" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke" font-size="24">
+<text class="c1" x="400" y="425">Ein anonymer Tipp: Der Killer versteckt sich im Hafenlager …</text>
+<text class="c2" x="400" y="425">Da ist er. Jetzt stelle ich ihn …</text>
+<text class="c3" x="400" y="425" fill="#ff9a5a">Der Killer hat Leibwächter – viele!</text>
+</g>
+<g class="e2"><rect width="800" height="450" fill="#000"/>
+<text x="400" y="190" font-size="40" text-anchor="middle" fill="#ff5a5a" font-family="Georgia,serif">Die Entenarmee greift an!</text>
+<text x="400" y="250" font-size="24" text-anchor="middle" fill="#fff" font-family="Georgia,serif">Besiege sie und hole dir den Code!</text></g>
+</g>
+</svg>
+</div>
+<button id="skip" class="ibtn" type="button">Vorspann überspringen ▶▶</button>
+</div>
+<div id="game" class="gwrap" style="display:none">
+<h1>ANGRIFF DER ENTENARMEE</h1>
+<canvas id="c" width="360" height="480"></canvas>
+<div class="ctl">
+<button id="left" type="button">◀</button>
+<button id="fire" type="button">FEUER</button>
+<button id="right" type="button">▶</button>
+</div>
+<div id="code">Die Armee ist besiegt! Dein Code lautet:<b id="digits"></b></div>
+<div class="hint">Pfeiltasten oder A/D zum Bewegen, Leertaste zum Schießen</div>
+<button id="again" class="ibtn" type="button">▶ Vorspann nochmal ansehen</button>
+</div>
+<script>
+var CODE_B64="NDcxMQ==";
+var gameOn=false,introT=null;
+var cv=document.getElementById("c"),g=cv.getContext("2d");
+var W=360,H=480,COLS=7,ROWS=4,TOTAL=COLS*ROWS;
+var state="start",ducks,dir,px,bullet,eggs,eggT,lives,inv,left=false,right=false,last=0;
+
+var spr=document.createElement("canvas");spr.width=80;spr.height=88;
+(function(){
+  var s=spr.getContext("2d");s.scale(2,2);
+  function el(x,y,rx,ry,f,st){s.beginPath();s.ellipse(x,y,rx,ry,0,0,6.2832);s.fillStyle=f;s.fill();if(st){s.strokeStyle=st;s.lineWidth=0.9;s.stroke()}}
+  el(20,33,16,11,"#202028","#6b6b7a");
+  el(20,16,12.5,14.5,"#15151b","#6b6b7a");
+  el(20,17,9,11,"#f6f6f1");
+  el(20,28,4,5,"#f6f6f1");
+  el(15,14,3.6,4.4,"#111");el(25,14,3.6,4.4,"#111");
+  el(15.5,13,1,1,"#fff");el(25.5,13,1,1,"#fff");
+  el(20,21,7.5,3.8,"#e0782f");el(20,22,4.8,1.8,"#8a3d0e");
+  s.beginPath();s.moveTo(6,19);s.lineTo(3.5,31);s.lineTo(9,31);s.closePath();
+  s.fillStyle="#2a2a33";s.fill();s.strokeStyle="#aab";s.lineWidth=0.9;s.stroke();
+  el(6.5,34,3.8,4.6,"#f6f6f1","#ccc");el(33.5,32,3.2,4.6,"#f6f6f1","#ccc");
+})();
+function init(){
+  ducks=[];
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)ducks.push({x:36+c*44,y:70+r*38,alive:true});
+  dir=1;px=W/2;bullet=null;eggs=[];eggT=1;lives=3;inv=0;
+}
+function alive(){var n=0;for(var i=0;i<ducks.length;i++)if(ducks[i].alive)n++;return n}
+function action(){
+  if(!gameOn)return;
+  if(state==="start"||state==="lost"){init();state="play";return}
+  if(state==="play"&&!bullet)bullet={x:px,y:H-56};
+}
+function win(){
+  state="won";
+  document.getElementById("digits").textContent=atob(CODE_B64);
+  document.getElementById("code").style.display="block";
+}
+function update(dt){
+  if(state!=="play")return;
+  if(left)px-=230*dt;
+  if(right)px+=230*dt;
+  px=Math.max(20,Math.min(W-20,px));
+  if(inv>0)inv-=dt;
+  var n=alive();
+  if(n===0){win();return}
+  var sp=30+(TOTAL-n)*5.5,hitEdge=false,i,d;
+  for(i=0;i<ducks.length;i++){
+    d=ducks[i];if(!d.alive)continue;
+    d.x+=dir*sp*dt;
+    if(d.x<16||d.x>W-16)hitEdge=true;
+  }
+  if(hitEdge){
+    dir=-dir;
+    for(i=0;i<ducks.length;i++){ducks[i].y+=14;ducks[i].x+=dir*3}
+  }
+  for(i=0;i<ducks.length;i++)if(ducks[i].alive&&ducks[i].y>H-84){state="lost";return}
+  if(bullet){
+    bullet.y-=430*dt;
+    if(bullet.y<0)bullet=null;
+    else for(i=0;i<ducks.length;i++){
+      d=ducks[i];
+      if(d.alive&&Math.abs(bullet.x-d.x)<15&&Math.abs(bullet.y-d.y)<15){d.alive=false;bullet=null;break}
+    }
+  }
+  eggT-=dt;
+  if(eggT<=0){
+    eggT=0.6+Math.random()*0.7;
+    var al=ducks.filter(function(q){return q.alive});
+    var s=al[Math.floor(Math.random()*al.length)];
+    eggs.push({x:s.x,y:s.y+14});
+  }
+  for(i=eggs.length-1;i>=0;i--){
+    var e=eggs[i];e.y+=150*dt;
+    if(e.y>H){eggs.splice(i,1);continue}
+    if(inv<=0&&e.y>H-52&&e.y<H-26&&Math.abs(e.x-px)<18){
+      eggs.splice(i,1);lives--;inv=1.2;
+      if(lives<=0){state="lost";return}
+    }
+  }
+}
+function txt(t,x,y,sz,col){g.fillStyle=col||"#7CFC7C";g.font="bold "+sz+"px 'Courier New',monospace";g.textAlign="center";g.fillText(t,x,y)}
+function draw(){
+  g.fillStyle="#1b2744";g.fillRect(0,0,W,H);
+  g.fillStyle="#183018";g.fillRect(0,H-22,W,2);
+  var i;
+  g.textBaseline="middle";g.textAlign="center";g.font="26px serif";
+  if(ducks)for(i=0;i<ducks.length;i++)if(ducks[i].alive)g.drawImage(spr,ducks[i].x-16,ducks[i].y-17,32,35);
+  if(state==="play"||state==="won"||state==="lost"){
+    if(!(inv>0&&Math.floor(inv*10)%2===0)){
+      g.fillStyle="#7CFC7C";
+      g.fillRect(px-18,H-44,36,12);g.fillRect(px-5,H-54,10,12);
+    }
+    if(bullet){g.fillStyle="#ffe066";g.fillRect(bullet.x-2,bullet.y-8,4,14)}
+    g.font="16px serif";
+    for(i=0;i<eggs.length;i++)g.fillText("🥚",eggs[i].x,eggs[i].y);
+    txt("Leben: "+lives+"   Enten: "+alive(),W/2,16,14);
+  }
+  g.textBaseline="alphabetic";
+  if(state==="start"){
+    txt("ANGRIFF DER",W/2,180,28);txt("ENTENARMEE",W/2,214,28,"#ffe066");
+    txt("Tippe FEUER zum Start",W/2,280,16);
+  }
+  if(state==="lost"){
+    txt("GAME OVER",W/2,230,34,"#ff6a6a");
+    txt("FEUER für neuen Versuch",W/2,270,16);
+  }
+  if(state==="won")txt("GEWONNEN!",W/2,230,34,"#ffe066");
+}
+function loop(t){
+  var dt=Math.min(0.05,(t-last)/1000||0);last=t;
+  update(dt);draw();requestAnimationFrame(loop);
+}
+function hold(id,fn){
+  var b=document.getElementById(id);
+  b.addEventListener("pointerdown",function(e){e.preventDefault();fn(true)});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(n){b.addEventListener(n,function(){fn(false)})});
+}
+hold("left",function(v){left=v});
+hold("right",function(v){right=v});
+document.getElementById("fire").addEventListener("pointerdown",function(e){e.preventDefault();action()});
+document.addEventListener("keydown",function(e){
+  var k=e.code;
+  if(k==="ArrowLeft"||k==="KeyA"){left=true;e.preventDefault()}
+  if(k==="ArrowRight"||k==="KeyD"){right=true;e.preventDefault()}
+  if(k==="Space"&&!e.repeat){action();e.preventDefault()}
+});
+document.addEventListener("keyup",function(e){
+  var k=e.code;
+  if(k==="ArrowLeft"||k==="KeyA")left=false;
+  if(k==="ArrowRight"||k==="KeyD")right=false;
+});
+init();state="start";
+requestAnimationFrame(loop);
+
+function startGame(){
+  clearTimeout(introT);
+  document.getElementById("s").classList.remove("play");
+  document.getElementById("intro").style.display="none";
+  document.getElementById("game").style.display="block";
+  gameOn=true;
+}
+function showIntro(){
+  gameOn=false;clearTimeout(introT);
+  init();state="start";
+  document.getElementById("code").style.display="none";
+  document.getElementById("game").style.display="none";
+  document.getElementById("intro").style.display="block";
+  var s=document.getElementById("s");
+  s.classList.remove("play");void s.getBoundingClientRect();s.classList.add("play");
+  introT=setTimeout(startGame,36500);
+}
+document.getElementById("skip").addEventListener("click",startGame);
+document.getElementById("again").addEventListener("click",showIntro);
+showIntro();
+</script>
+</body>
+</html>
